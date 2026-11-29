@@ -28,6 +28,7 @@ There is nothing to install — `package.json` has no dependencies.
 | **Trails** | Fading breadcrumb trail behind each aircraft |
 | **Dark map** | Toggle satellite imagery ⇄ Esri dark grey cartography |
 | **Traffic** | Slide-out list, sorted ground-first then by altitude; click to jump |
+| **3D** | Opens the diorama view (`3d.html`) |
 
 Colour is an altitude band: amber = on the ground, green = below 5,000 ft,
 cyan = below 15,000 ft, white = above. Click any aircraft for type, registration,
@@ -37,6 +38,36 @@ out to the aircraft's history.
 The other basemap, if satellite isn't your thing:
 
 ![dark basemap](docs/screenshot-dark.jpg)
+
+## 3D view
+
+`/3d.html` is a second, additive view: the airport as a model you can orbit, with
+the same live traffic on top.
+
+![3D diorama](docs/screenshot-3d.jpg)
+
+- **Ground** — Esri imagery tiles for the airport are stitched into one canvas at
+  zoom 15 (about 3.8 m/px) and mapped onto a single plane, with the runway
+  centrelines and apron washes drawn into the same canvas so they stay registered.
+  A dark skirt underneath makes it read as a tabletop model rather than a photo.
+- **Buildings** — every OSM footprint within 2.5 km, extruded and merged into one
+  mesh. `height` / `building:levels` where mapped, type defaults otherwise, then
+  multiplied by `CFG.heightScale` (2.2) — real heights are invisible at diorama
+  distance, and this is the one deliberate lie in the scene.
+- **Aircraft** — primitives (fuselage, wings, tail, engines, accent stripe per
+  airline) placed from the same feed, scaled 2.8× so a 34 m A320 reads at range.
+  Altitude is compressed above 250 m: 10,000 ft would otherwise leave the model.
+- **Camera** — OrbitControls plus presets that are derived from the data at load
+  (terminal centroid, 16/34 midpoint), so they keep working if the geometry is
+  re-baked. Labels appear within 2.6 km and are screen-space sized; click an
+  aircraft for its card.
+
+![3D terminal](docs/screenshot-3d-terminal.jpg)
+
+Two limits worth knowing: the 3D view queries 5 nm instead of 15 nm (traffic
+beyond the plate would hover over nothing and is clipped), and the ground is a
+photo, so it gets soft when you zoom right in. Hand-painting the terminal and
+apron like [tinysfo](https://tinysfo.com/) is a much larger, art-led project.
 
 ## How it works
 
@@ -90,12 +121,16 @@ Client-side constants (poll interval, trail length) live in `CFG` at the top of
 `public/airport.json` is generated once from OpenStreetMap, not at runtime:
 
 ```sh
-npm run airport      # queries Overpass for YMML runway + apron ways
+npm run airport      # Overpass: runways, aprons and building footprints (with heights)
 ```
 
-Runway centrelines and apron outlines come from OSM and are © OpenStreetMap
-contributors (ODbL) — the code is MIT, the database keeps its own terms. See
-[NOTICE](NOTICE).
+Overpass is rate limited and flaky, so the script tries three mirrors twice and
+keeps the previous bake for whichever query fails, rather than writing a partial
+file.
+
+Runway centrelines, apron outlines and building footprints come from OSM and are
+© OpenStreetMap contributors (ODbL) — the code is MIT, the database keeps its own
+terms. See [NOTICE](NOTICE).
 
 ## Deploying
 
@@ -155,6 +190,8 @@ feed (5-minute floor — no longer live).
   view of that, not a radar feed.
 - No aircraft "details" enrichment beyond what the feed carries (no route or
   schedule data).
+- The 3D view is a stylised model: buildings are ~2.2× their real height, aircraft
+  ~2.8× their real size, and altitude is compressed. It is not to scale.
 - Browsers without `backdrop-filter` get flat (unblurred) panels — cosmetic only.
 
 ## License

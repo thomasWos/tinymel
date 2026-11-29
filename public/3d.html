@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>tinymel 3D — live YMML</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1014'/%3E%3Cpath d='M16 6l2.2 7.2 8 4.2v2l-8-1.6v4.6l2.6 2v2L16 25l-4.8 1.4v-2l2.6-2v-4.6L5.8 19.4v-2l8-4.2z' fill='%2356d3c8'/%3E%3C/svg%3E" />
+    <meta name="tinymel-api" content="https://tinymel-api.onrender.com/" />
+    <meta name="tinymel-api-fallback" content="https://tinymel-api.thomas-wostyn.workers.dev/" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="3d.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D view of aircraft around Melbourne Airport"></canvas>
+
+    <header class="hud hud-top">
+      <div class="brand">
+        <span class="dot" id="status-dot" aria-hidden="true"></span>
+        <h1>tinymel 3d</h1>
+        <span class="sub">YMML · Melbourne</span>
+      </div>
+      <div class="readout">
+        <span id="count">–</span> aircraft
+        <span class="sep">·</span>
+        <span id="clock">--:--:--</span>
+        <span class="src" id="source"></span>
+      </div>
+    </header>
+
+    <div class="hud hud-controls" role="group" aria-label="View options">
+      <button class="chip is-on" data-view="diorama">Diorama</button>
+      <button class="chip" data-view="terminal">Terminal</button>
+      <button class="chip" data-view="runway">Runway</button>
+      <button class="chip" data-view="top">Top</button>
+      <button class="chip is-on" id="toggle-labels" aria-pressed="true">Labels</button>
+      <a class="chip" href="./">2D map</a>
+    </div>
+
+    <div class="hud scene-credit">Imagery © Esri, Maxar · buildings © OpenStreetMap contributors</div>
+
+    <div class="banner" id="banner" hidden></div>
+
+    <div class="card" id="card" hidden>
+      <button class="card-close" id="card-close" aria-label="Close">×</button>
+      <div id="card-body"></div>
+    </div>
+
+    <div class="loading" id="loading">building the airport…</div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="scene3d.js"></script>
+  </body>
+</html>

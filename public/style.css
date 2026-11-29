@@ -184,6 +184,13 @@ body {
   background: rgba(120, 170, 185, 0.1);
 }
 
+a.chip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  border: 1px solid rgba(150, 190, 205, 0.22);
+}
+
 .chip.is-on {
   color: #bff3ee;
   background: rgba(86, 211, 200, 0.13);
