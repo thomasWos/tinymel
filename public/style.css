@@ -318,6 +318,11 @@ button, select { cursor: pointer; }
   text-wrap: pretty;
 }
 
+/* The full card is the desktop shape. Phones collapse it to one row, so the
+   toggle only exists there and the wrapper stays transparent to the grid. */
+.weather-toggle { display: none; }
+.weather-detail { display: contents; }
+
 .flt-cat {
   padding: 1px 5px;
   border-radius: 4px;
@@ -857,7 +862,62 @@ button, select { cursor: pointer; }
     inset: auto;
     grid-row: 1;
     justify-self: start;
+    width: min(calc(100% - 28px), 460px);
     margin: 13px 14px 0 max(14px, env(safe-area-inset-left));
+  }
+  /* One row: code, the summary, chevron. The name returns with the details,
+     under the same row so expanding never shifts what you just tapped. */
+  .airport-title { display: none; }
+  .location-card.is-open .weather-toggle { grid-row: 1; }
+  .location-card.is-open .airport-title { display: block; grid-row: 2; grid-column: 1 / -1; margin-top: 9px; }
+  .location-card.is-open .weather-detail { grid-row: 3; }
+  .weather-toggle {
+    display: flex;
+    grid-column: 2;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 700 13px var(--sans);
+    text-align: start;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .weather-toggle[hidden] { display: none; }
+  .weather-compact { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .weather-compact-wind { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .weather-compact-wind svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: #315844;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(var(--wind-angle, 0deg));
+  }
+  .weather-chevron {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: #314539;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 220ms cubic-bezier(.2, .75, .2, 1);
+  }
+  .location-card.is-open .weather-chevron { transform: rotate(180deg); }
+  .weather-detail {
+    display: block;
+    grid-column: 1 / -1;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 260ms cubic-bezier(.2, .75, .2, 1);
   }
   .panel {
     position: relative;
