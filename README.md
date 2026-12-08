@@ -19,7 +19,9 @@ the airfield lights and leaves reflections on wet pavement. In heavy rain,
 droplets near the edges refract the scene. Reported thunderstorms light up
 the clouds and the airfield.
 When precipitation is unavailable, the card shows **Unknown**.
-The separate TAF outlook shows expected changes in Melbourne time.
+The separate TAF outlook shows expected changes in Melbourne time. On phones
+the card folds down to one row — category, temperature and wind — that expands
+to the full METAR and TAF on tap, so the map keeps most of the screen.
 Aircraft popups add origin and destination when the callsign resolves.
 
 ![TinyMel showing live traffic over the 3D miniature of Melbourne Airport](docs/screenshot.jpg)

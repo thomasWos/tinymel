@@ -238,6 +238,46 @@ test('lightning needs fresh observed thunder and enabled motion', { timeout: 300
   assert.deepEqual(errors, []);
 });
 
+test('a phone collapses the card to one weather row that expands on tap', { timeout: 30000 }, async (t) => {
+  const { page, errors } = await weatherPage(t, { viewport: { width: 390, height: 844 } });
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  const toggle = page.locator('#weather-toggle');
+  const detail = page.locator('#weather-detail');
+  const card = page.locator('#airport-card');
+  await toggle.waitFor({ state: 'visible' });
+
+  const compact = await page.locator('#weather-compact').textContent();
+  assert.match(compact, /MVFR/);
+  assert.match(compact, /17°C/);
+  assert.match(compact, /14G24 kt/);
+  const collapsed = (await card.boundingBox()).height;
+  assert.ok(collapsed < 90, `the phone card should be one row, measured ${collapsed}px`);
+  assert.equal(await detail.isVisible(), false);
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await detail.evaluate((el) => el.inert), true, 'the collapsed copy stays out of the tab order');
+
+  await toggle.click();
+  await page.locator('#weather-visibility').waitFor({ state: 'visible' });
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await detail.evaluate((el) => el.inert), false);
+  const expanded = (await card.boundingBox()).height;
+  assert.ok(expanded > collapsed * 1.8, `expanded ${expanded}px should dwarf the collapsed ${collapsed}px`);
+
+  await toggle.click();
+  await page.waitForFunction(() => document.querySelector('#weather-detail').getBoundingClientRect().height < 2);
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.ok(Math.abs((await card.boundingBox()).height - collapsed) < 1, 'collapsing returns the card to one row');
+
+  // Widening back to the desktop card must drop the collapsed state, not clip it.
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await page.locator('#weather-summary').waitFor({ state: 'visible' });
+  assert.equal(await toggle.isVisible(), false);
+  // The media query change is dispatched on its own task, so wait for the reset.
+  await page.waitForFunction(() => document.querySelector('#weather-detail').inert === false);
+  assert.equal(await page.locator('#weather-detail').evaluate((el) => el.style.maxHeight), '');
+  assert.deepEqual(errors, []);
+});
+
 test('a failed weather poll is retried before the five minute cadence', { timeout: 30000 }, async (t) => {
   const { page, errors } = await weatherPage(t, { useClock: true, weatherFails: 1 });
   await page.goto(origin, { waitUntil: 'domcontentloaded' });

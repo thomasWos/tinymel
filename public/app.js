@@ -1196,8 +1196,68 @@ function renderWeather() {
   $('weather-cloud-base').textContent = summary?.cloudBase ?? 'Unknown';
   $('weather-precipitation').textContent = summary?.precipitation ?? 'Unknown';
   $('weather').hidden = false;
+  renderWeatherCompact(report, summary, catClass);
   updateWindIndicator();
 }
+
+/* The phone row: category, temperature and wind at a glance, with the arrow
+   standing in for the degrees the strip spells out. */
+function renderWeatherCompact(report, summary, catClass) {
+  const windText = summary?.wind?.replace(/^(?:VRB|\d{3})°\s*/, '') ?? '';
+  const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m0 0-5-5m5 5 5-5"/></svg>`;
+  const wind = windText
+    ? `<span class="weather-compact-wind" style="--wind-angle:${typeof report?.windDir === 'number' ? report.windDir : 0}deg">${arrow}${esc(windText)}</span>`
+    : '';
+  const parts = [
+    summary?.fltCat ? `<span class="flt-cat ${catClass}">${esc(summary.fltCat)}</span>` : '',
+    summary?.temp ? `<span>${esc(summary.temp)}</span>` : '',
+    wind,
+  ].filter(Boolean);
+  $('weather-compact').innerHTML = parts.join('');
+  $('weather-toggle').hidden = !parts.length;
+}
+
+/* Phones start collapsed and expand the rest of the card on tap. Above the
+   phone breakpoint the wrapper is display:contents, so the desktop card is
+   untouched; this only has to keep the collapsed copy out of the tab order. */
+const phoneCard = matchMedia('(max-width: 700px)');
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let weatherCardOpen = false;
+let weatherCardTimer = 0;
+
+function setWeatherCardOpen(open) {
+  const detail = $('weather-detail');
+  const toggle = $('weather-toggle');
+  weatherCardOpen = open && phoneCard.matches;
+  $('airport-card').classList.toggle('is-open', weatherCardOpen);
+  toggle.setAttribute('aria-expanded', String(weatherCardOpen));
+  detail.inert = phoneCard.matches && !weatherCardOpen;
+  clearTimeout(weatherCardTimer);
+  if (!phoneCard.matches) {
+    detail.style.maxHeight = '';
+    return;
+  }
+  if (calmMotion.matches) {
+    detail.style.maxHeight = weatherCardOpen ? 'none' : '0px';
+    return;
+  }
+  if (weatherCardOpen) {
+    detail.style.maxHeight = `${detail.scrollHeight}px`;
+    // Release the cap once open, so a TAF arriving late is not clipped.
+    weatherCardTimer = setTimeout(() => {
+      if (weatherCardOpen) detail.style.maxHeight = 'none';
+    }, 300);
+    return;
+  }
+  detail.style.maxHeight = `${detail.scrollHeight}px`;
+  requestAnimationFrame(() => {
+    if (!weatherCardOpen) detail.style.maxHeight = '0px';
+  });
+}
+
+$('weather-toggle').addEventListener('click', () => setWeatherCardOpen(!weatherCardOpen));
+phoneCard.addEventListener('change', () => setWeatherCardOpen(false));
+setWeatherCardOpen(false);
 
 const weatherRetry = {
   weather: { timer: null, attempt: 0 },
